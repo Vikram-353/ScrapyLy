@@ -1,0 +1,58 @@
+import { ExternalLink, Sparkles } from 'lucide-react';
+
+export function ExampleUrls() {
+  const examples = [
+    {
+      type: 'Static',
+      url: 'https://en.wikipedia.org/wiki/Artificial_intelligence',
+      description: 'Traditional HTML content',
+      color: 'blue'
+    },
+    {
+      type: 'JS-rendered',
+      url: 'https://vercel.com/',
+      description: 'Dynamic JavaScript content',
+      color: 'purple'
+    },
+    {
+      type: 'Pagination',
+      url: 'https://news.ycombinator.com/',
+      description: 'Multi-page content',
+      color: 'green'
+    }
+  ];
+
+  const colorClasses = {
+    blue: 'from-blue-500 to-blue-600',
+    purple: 'from-purple-500 to-purple-600',
+    green: 'from-green-500 to-green-600'
+  };
+
+  return (
+    <div className="mt-12 max-w-3xl w-full animate-fadeIn">
+      <div className="flex items-center gap-2 mb-4 justify-center">
+        <Sparkles className="w-5 h-5 text-yellow-500 dark:text-yellow-400" />
+        <p className="text-gray-700 dark:text-gray-300 font-semibold text-lg">Try scraping these example URLs:</p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {examples.map((example, idx) => (
+          <div
+            key={idx}
+            className="bg-white dark:bg-gray-800 rounded-xl p-5 border-2 border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all shadow-sm hover:shadow-lg transform hover:scale-105"
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <div className={`w-3 h-3 rounded-full bg-gradient-to-r ${colorClasses[example.color]}`}></div>
+              <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{example.type}</span>
+            </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{example.description}</p>
+            <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 break-all">
+              <ExternalLink className="w-3 h-3 flex-shrink-0 text-blue-500 dark:text-blue-400" />
+              <span className="font-mono">{example.url}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
