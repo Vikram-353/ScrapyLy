@@ -80,7 +80,7 @@ cd backend && python main.py
 ## API Endpoints
 
 ### GET /healthz
-Health check endpoint.
+Health check endpoint. Returns valid JSON with status "ok".
 
 **Response:**
 ```json
@@ -112,43 +112,87 @@ Scrape a URL and return structured JSON data.
       "canonical": "https://example.com",
       "strategy": "static"
     },
-    "sections": [...],
+    "sections": [
+      {
+        "id": "section-0",
+        "type": "section",
+        "label": "Section Title",
+        "sourceUrl": "https://example.com",
+        "content": {
+          "headings": ["Heading 1", "Heading 2"],
+          "text": "Section text content...",
+          "links": [{"text": "Link Text", "href": "https://example.com/link"}],
+          "images": [{"src": "https://example.com/image.jpg", "alt": "Image"}],
+          "lists": [["Item 1", "Item 2"]],
+          "tables": []
+        },
+        "rawHtml": "<section>...</section>",
+        "truncated": false
+      }
+    ],
     "interactions": {
-      "clicks": [],
-      "scrolls": 0,
-      "pages": ["https://example.com"]
+      "clicks": ["[role='tab'][0]"],
+      "scrolls": 3,
+      "pages": ["https://example.com", "https://example.com/page2"]
     },
     "errors": []
   }
 }
 ```
 
+**Response Requirements:**
+- `result.url` matches the input URL
+- `sections` is a non-empty array
+- At least one section has non-empty `content.text`
+- All `links[].href` are absolute URLs
+- `meta.strategy` indicates "static" or "js" approach used
+
 ## Testing URLs
 
-The scraper has been tested with the following URLs:
+The scraper has been tested with the following URLs that demonstrate different capabilities:
 
-### 1. Static Page
+### 1. Static Page (Stage 2 Testing)
 **URL:** https://en.wikipedia.org/wiki/Artificial_intelligence
 
-Well-structured static HTML page with clear sections, headings, and semantic markup. Tests basic static scraping capabilities.
+Well-structured static HTML page with clear sections, headings, and semantic markup. Tests:
+- Static scraping capabilities
+- Section detection
+- Absolute URL conversion
+- Non-empty sections with text content
 
-### 2. JS-Rendered Marketing Page
+### 2. JS-Rendered Marketing Page (Stage 3 Testing)
 **URL:** https://vercel.com/
 
-JavaScript-heavy marketing page with dynamic content loading. Tests the JS fallback strategy and ability to extract content after client-side rendering.
+JavaScript-heavy marketing page with dynamic content loading. Tests:
+- JS fallback strategy (static-first, then JS)
+- Content extraction after client-side rendering
+- Strategy field indicating "js" approach
+- Richer output vs static-only fetch
 
-### 3. Pagination
+### 3. Pagination (Stage 4 Testing)
 **URL:** https://news.ycombinator.com/
 
-Classic pagination example with "More" links. Tests the ability to follow pagination links and scrape multiple pages to the required depth of 3.
+Classic pagination example with "More" links. Tests:
+- Pagination link following (depth ≥ 3)
+- Multiple page URL tracking in `interactions.pages`
+- Content accumulation from multiple pages
+- Click interactions tracking
 
 ## Usage
 
 1. Open http://localhost:8000 in your browser
 2. Enter a URL in the input field
 3. Click "Scrape" to start the scraping process
-4. View the structured results in an expandable accordion
-5. Download the full JSON data using the "Download JSON" button
+4. View the structured results in an expandable accordion (Stage 5 requirement)
+5. Expand sections to view structured data (headings, text, links, images)
+6. Download the full JSON data using the "Download JSON" button (Stage 5 requirement)
+
+The frontend provides:
+- URL input and scrape trigger
+- Section representation in expandable accordion format
+- Structured data display when sections are expanded
+- Full JSON download capability
+- Dark/light theme support
 
 ## Project Structure
 

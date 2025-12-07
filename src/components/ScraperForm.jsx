@@ -1,9 +1,6 @@
-import { useState } from 'react';
 import { Loader2, Search } from 'lucide-react';
 
-export function ScraperForm({ onSubmit, loading }) {
-  const [url, setUrl] = useState('');
-
+export function ScraperForm({ onSubmit, loading, url, setUrl }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (url.trim()) {

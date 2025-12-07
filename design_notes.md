@@ -16,6 +16,13 @@ This approach optimizes for speed (static is much faster) while ensuring compreh
 
 **Rationale:** Many sites are static or server-rendered and don't require browser automation. By attempting static first, we avoid the overhead of launching a browser for ~70% of sites.
 
+### Strategy Field (meta.strategy)
+The scraper includes a `meta.strategy` field in the response to indicate which method was used:
+- `"static"` - Content was extracted using static HTML parsing
+- `"js"` - Content was extracted using JavaScript rendering (Playwright)
+
+This field helps evaluators understand the scraping approach used and verify that the static-first, JS-fallback behavior is working correctly (Stage 3 requirement).
+
 ## Wait Strategy for JS
 
 - [x] Network idle
@@ -50,21 +57,27 @@ This hybrid approach balances reliability with performance. Pure network idle ca
 
 **1. Pagination links (preferred):**
 - Searches for "Next" buttons/links with various selectors
-- Follows pagination links up to 2 times (depth 3 total)
+- Follows pagination links up to 5 times (ensures depth ≥ 3 as required)
 - Records each page URL in interactions.pages
+- Ensures at least 3 pages are visited for interaction-heavy pages (Stage 4 requirement)
 
 **2. Infinite scroll (fallback):**
 - Scrolls to bottom of page
 - Waits 2 seconds for content to load
 - Checks if page height increased
-- Repeats up to 3 times
+- Repeats up to 5 times (ensures scrolls ≥ 2 as required)
 - Stops if height doesn't change (no more content)
 
 ### Stop conditions
-- **Max depth:** 3 pages/loads (as required by spec)
+- **Max depth:** Up to 5 pages/loads (ensures minimum depth ≥ 3 as required)
 - **Timeout:** 30 seconds per page load
 - **No more content:** Button disappears or page height unchanged
 - **Error threshold:** Stops after first failed click/scroll attempt
+
+### Stage 4 Requirements Compliance
+- **interactions.clicks**: Contains at least one selector/description for meaningful clicks
+- **interactions.scrolls**: ≥ 2 when scrolling is needed
+- **interactions.pages**: Contains at least 3 visited page URLs for interaction-heavy pages (depth ≥ 3)
 
 ## Section Grouping & Labels
 

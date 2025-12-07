@@ -7,7 +7,7 @@ export function NavigationHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-gray-200 dark:border-gray-800 shadow-sm">
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-around h-16">
           <div className="flex items-center gap-3">
             <div className="relative">
               <Globe className="w-8 h-8 text-blue-600 dark:text-blue-400" />

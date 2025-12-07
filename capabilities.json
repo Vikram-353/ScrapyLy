@@ -1,10 +1,17 @@
 {
   "static_scraping": true,
   "js_rendering": true,
+  "js_fallback": true,
   "click_tabs": true,
   "load_more_clicks": true,
   "infinite_scroll": true,
   "pagination_links": true,
+  "pagination_depth": 5,
+  "scroll_depth": 5,
   "noise_filtering": true,
-  "html_truncation": true
+  "html_truncation": true,
+  "absolute_urls": true,
+  "strategy_field": true,
+  "json_download": true,
+  "section_detection": true
 }

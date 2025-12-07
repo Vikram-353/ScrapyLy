@@ -12,8 +12,9 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [url, setUrl] = useState('');
 
-  const handleScrape = async (url) => {
+  const handleScrape = async (urlToScrape) => {
     setLoading(true);
     setError(null);
     setResult(null);
@@ -24,7 +25,7 @@ function App() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url: urlToScrape }),
       });
 
       if (!response.ok) {
@@ -53,7 +54,18 @@ function App() {
             <div className="flex flex-col items-center">
               <HeroSection />
 
-              <ScraperForm onSubmit={handleScrape} loading={loading} />
+              <ScraperForm 
+                onSubmit={handleScrape} 
+                loading={loading} 
+                url={url}
+                setUrl={setUrl}
+              />
+              <div className="mt-4">
+                  <ExampleUrls onUrlSelect={setUrl} />
+              </div>
+              {!result && !loading && !error && (
+                " "
+              )}
 
               {error && (
                 <ErrorDisplay error={error} onDismiss={handleDismissError} />
@@ -65,7 +77,6 @@ function App() {
                 </div>
               )}
 
-              {!result && !loading && !error && <ExampleUrls />}
             </div>
           </div>
         </main>

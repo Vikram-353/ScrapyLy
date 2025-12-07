@@ -89,7 +89,7 @@ export function ResultsDisplay({ result }) {
               <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">Interactions</p>
             </div>
             <p className="text-sm text-gray-900 dark:text-gray-100 font-semibold">
-              {result.interactions.clicks.length} clicks, {result.interactions.scrolls} scrolls
+              {result.interactions.clicks.length} clicks, {result.interactions.scrolls} scrolls,{result.interactions.pages} pages
             </p>
           </div>
           <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 p-5 rounded-xl border border-purple-100 dark:border-purple-800 shadow-sm">

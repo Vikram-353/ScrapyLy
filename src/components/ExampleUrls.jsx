@@ -1,6 +1,6 @@
 import { ExternalLink, Sparkles } from 'lucide-react';
 
-export function ExampleUrls() {
+export function ExampleUrls({ onUrlSelect }) {
   const examples = [
     {
       type: 'Static',
@@ -38,16 +38,17 @@ export function ExampleUrls() {
         {examples.map((example, idx) => (
           <div
             key={idx}
-            className="bg-white dark:bg-gray-800 rounded-xl p-5 border-2 border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all shadow-sm hover:shadow-lg transform hover:scale-105"
+            onClick={() => onUrlSelect(example.url)}
+            className="bg-white dark:bg-gray-800 rounded-xl p-5 border-2 border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all shadow-sm hover:shadow-lg transform hover:scale-105 cursor-pointer"
           >
             <div className="flex items-center gap-2 mb-2">
               <div className={`w-3 h-3 rounded-full bg-gradient-to-r ${colorClasses[example.color]}`}></div>
-              <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{example.type}</span>
+              <span className="font-semibold text-gray-900 dark:text-gray-100 text-md">{example.type}</span>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{example.description}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">{example.description}</p>
             <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 break-all">
               <ExternalLink className="w-3 h-3 flex-shrink-0 text-blue-500 dark:text-blue-400" />
-              <span className="font-mono">{example.url}</span>
+              <span className="font-mono ">{example.url}</span>
             </div>
           </div>
         ))}
