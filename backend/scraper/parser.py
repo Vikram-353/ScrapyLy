@@ -1,16 +1,21 @@
 from selectolax.parser import HTMLParser
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin
 from typing import Dict, List, Any
+
 
 class PageParser:
     def __init__(self, base_url: str):
         self.base_url = base_url
+
+        # Unified noise removal improving readability drastically
         self.noise_selectors = [
             '[id*="cookie"]', '[class*="cookie"]',
             '[id*="gdpr"]', '[class*="gdpr"]',
             '[class*="modal"]', '[class*="popup"]',
-            '[class*="newsletter"]', '[role="dialog"]'
+            '[class*="newsletter"]', '[role="dialog"]',
+            "script", "style", "noscript", "iframe"
         ]
+
 
     def parse(self, html: str) -> Dict[str, Any]:
         tree = HTMLParser(html)
@@ -27,169 +32,163 @@ class PageParser:
             "interactions": {
                 "clicks": [],
                 "scrolls": 0,
-                "pages": [self.base_url]
+                "pages": [self.base_url],
             },
             "errors": []
         }
 
     def should_use_js_rendering(self, result: Dict[str, Any]) -> bool:
+        """Detect if the website needs JavaScript (better accuracy)."""
+
         if not result.get("sections"):
             return True
 
-        total_text = sum(len(s.get("content", {}).get("text", "")) for s in result["sections"])
-        if total_text < 50000:
+        total_text = sum(
+            len(sec["content"]["text"])
+            for sec in result["sections"]
+        )
+
+        # pages that look "empty"
+        if total_text < 3000:
             return True
 
         return False
 
+
     def _remove_noise(self, tree: HTMLParser):
-        for selector in self.noise_selectors:
-            nodes = tree.css(selector)
-            for node in nodes:
+        for sel in self.noise_selectors:
+            for node in tree.css(sel):
                 node.decompose()
 
     def _extract_meta(self, tree: HTMLParser) -> Dict[str, Any]:
-        title = ""
-        title_node = tree.css_first("title")
-        if title_node:
-            title = title_node.text().strip()
-        else:
-            og_title = tree.css_first('meta[property="og:title"]')
-            if og_title:
-                title = og_title.attributes.get("content", "")
+        title = (
+            (tree.css_first("title") and tree.css_first("title").text().strip()) or
+            (tree.css_first('meta[property="og:title"]') and tree.css_first('meta[property="og:title"]').attrs.get("content", "")) or
+            ""
+        )
 
-        description = ""
-        desc_node = tree.css_first('meta[name="description"]')
-        if desc_node:
-            description = desc_node.attributes.get("content", "")
-        else:
-            og_desc = tree.css_first('meta[property="og:description"]')
-            if og_desc:
-                description = og_desc.attributes.get("content", "")
+        description = (
+            (tree.css_first('meta[name="description"]') and tree.css_first('meta[name="description"]').attrs.get("content", "")) or
+            (tree.css_first('meta[property="og:description"]') and tree.css_first('meta[property="og:description"]').attrs.get("content", "")) or
+            ""
+        )
 
-        language = ""
-        html_node = tree.css_first("html")
-        if html_node:
-            language = html_node.attributes.get("lang", "en")
+        language = (
+            tree.css_first("html") and tree.css_first("html").attrs.get("lang", "en")
+        ) or "en"
 
         canonical = None
-        canonical_node = tree.css_first('link[rel="canonical"]')
-        if canonical_node:
-            canonical = canonical_node.attributes.get("href", None)
+        link = tree.css_first('link[rel="canonical"]')
+        if link:
+            canonical = link.attrs.get("href")
 
         return {
             "title": title,
             "description": description,
-            "language": language or "en",
+            "language": language,
             "canonical": canonical
         }
 
+
     def _extract_sections(self, tree: HTMLParser) -> List[Dict[str, Any]]:
-        """Extract sections ensuring at least one has non-empty content.text (Stage 2 requirement)."""
         sections = []
 
-        landmarks = ["header", "nav", "main", "section", "article", "aside", "footer"]
-        section_nodes = []
+        # semantic sections
+        semantic_tags = ["main", "section", "article", "header", "footer", "nav", "aside"]
+        nodes = []
 
-        for landmark in landmarks:
-            nodes = tree.css(landmark)
-            section_nodes.extend(nodes)
+        for tag in semantic_tags:
+            nodes.extend(tree.css(tag))
 
-        if not section_nodes:
+        if not nodes:
             body = tree.css_first("body")
             if body:
-                section_nodes = [body]
+                nodes = [body]
 
-        for idx, node in enumerate(section_nodes):
-            section = self._parse_section(node, idx)
-            if section and (section["content"]["text"] or section["content"]["headings"]):
-                sections.append(section)
+        # Parse nodes
+        for idx, node in enumerate(nodes):
+            sec = self._parse_section(node, idx)
+            if sec and (sec["content"]["text"].strip() or sec["content"]["headings"]):
+                sections.append(sec)
 
-        # Ensure at least one section has non-empty text content (Stage 2 requirement)
-        has_text_content = any(
-            s.get("content", {}).get("text", "").strip() 
-            for s in sections
-        )
-
-        if not sections or not has_text_content:
-            # Create fallback section with text content
-            body_text = tree.body.text(strip=True) if tree.body else ""
+        # fallback content
+        if not sections:
+            body_text = tree.body.text(separator="\n", strip=True) if tree.body else ""
             sections.append({
-                "id": "fallback-0",
-                "type": "unknown",
+                "id": "fallback",
+                "type": "generic",
                 "label": "Page Content",
                 "sourceUrl": self.base_url,
                 "content": {
                     "headings": [],
-                    "text": body_text[:1000] if body_text else "No content extracted",
+                    "text": body_text[:1500],
                     "links": [],
                     "images": [],
                     "lists": [],
                     "tables": []
                 },
-                "rawHtml": str(tree.body)[:500] if tree.body else "",
+                "rawHtml": (tree.body.html[:800] if tree.body else ""),
                 "truncated": True
             })
 
         return sections
 
-    def _parse_section(self, node, idx: int) -> Dict[str, Any]:
-        tag_name = node.tag if hasattr(node, 'tag') else 'section'
+ 
+    def _parse_section(self, node, idx):
+        tag = getattr(node, "tag", "section")
 
-        section_type = self._determine_section_type(tag_name, node)
+        section_type = self._detect_section_type(tag, node)
 
-        headings = []
-        for h_tag in ["h1", "h2", "h3","h4","h5","h6"]:
-            h_nodes = node.css(h_tag)
-            for h_node in h_nodes:
-                text = h_node.text(strip=True)
-                if text:
-                    headings.append(text)
+        # Extract headings beautifully
+        headings = [
+            h.text(strip=True)
+            for h in node.css("h1, h2, h3, h4, h5, h6")
+            if h.text(strip=True)
+        ]
 
-        text_content = node.text(strip=True)
+        # Beautiful text extraction — collapse repeated whitespace
+        text_content = node.text(separator="\n", strip=True)
+        text_content = "\n".join(
+            line.strip() for line in text_content.splitlines() if line.strip()
+        )
 
         label = headings[0] if headings else self._generate_label(text_content)
 
-        links = []
-        for a_node in node.css("a"):
-            href = a_node.attributes.get("href", "")
-            text = a_node.text(strip=True)
-            if href:
-                absolute_url = urljoin(self.base_url, href)
-                links.append({"text": text, "href": absolute_url})
+        # Links
+        links = [{
+            "text": a.text(strip=True),
+            "href": urljoin(self.base_url, a.attrs.get("href", ""))
+        } for a in node.css("a") if a.attrs.get("href")]
 
-        images = []
-        for img_node in node.css("img"):
-            src = img_node.attributes.get("src", "")
-            alt = img_node.attributes.get("alt", "")
-            if src:
-                absolute_url = urljoin(self.base_url, src)
-                images.append({"src": absolute_url, "alt": alt})
+        # Images
+        images = [{
+            "alt": img.attrs.get("alt", ""),
+            "src": urljoin(self.base_url, img.attrs.get("src", ""))
+        } for img in node.css("img") if img.attrs.get("src")]
 
+        # Lists
         lists = []
-        for ul_node in node.css("ul, ol"):
-            list_items = []
-            for li_node in ul_node.css("li"):
-                item_text = li_node.text(strip=True)
-                if item_text:
-                    list_items.append(item_text)
-            if list_items:
-                lists.append(list_items)
+        for list_node in node.css("ul, ol"):
+            items = [
+                li.text(strip=True)
+                for li in list_node.css("li")
+                if li.text(strip=True)
+            ]
+            if items:
+                lists.append(items)
 
+        # Tables
         tables = []
-        for table_node in node.css("table"):
-            rows = []
-            for tr_node in table_node.css("tr"):
-                cells = []
-                for td_node in tr_node.css("td, th"):
-                    cells.append(td_node.text(strip=True))
-                if cells:
-                    rows.append(cells)
-            if rows:
+        for t in node.css("table"):
+            rows = [
+                [cell.text(strip=True) for cell in tr.css("td, th")]
+                for tr in t.css("tr")
+            ]
+            if any(rows):
                 tables.append(rows)
 
-        raw_html = node.html[:1000]
-        truncated = len(node.html) > 1000
+        raw_html = node.html[:1200]
+        truncated = len(node.html) > 1200
 
         return {
             "id": f"{section_type}-{idx}",
@@ -208,40 +207,44 @@ class PageParser:
             "truncated": truncated
         }
 
-    def _determine_section_type(self, tag_name: str, node) -> str:
-        type_map = {
+    def _detect_section_type(self, tag: str, node) -> str:
+        tag_map = {
             "header": "hero",
-            "nav": "nav",
+            "nav": "navigation",
             "footer": "footer",
-            "main": "section",
-            "article": "section",
-            "aside": "section"
+            "article": "article",
+            "main": "main",
+            "aside": "sidebar"
         }
 
-        if tag_name in type_map:
-            return type_map[tag_name]
+        if tag in tag_map:
+            return tag_map[tag]
 
-        classes = node.attributes.get("class", "").lower()
-        ids = node.attributes.get("id", "").lower()
+        cls = node.attrs.get("class", "").lower()
+        id_ = node.attrs.get("id", "").lower()
 
-        if "hero" in classes or "hero" in ids or "banner" in classes:
-            return "hero"
-        if "faq" in classes or "faq" in ids:
-            return "faq"
-        if "pricing" in classes or "pricing" in ids or "price" in classes:
-            return "pricing"
-        if "grid" in classes or "cards" in classes:
-            return "grid"
+        keywords = {
+            "hero": ["hero", "banner", "jumbotron"],
+            "faq": ["faq", "questions"],
+            "pricing": ["pricing", "plans"],
+            "grid": ["grid", "cards", "features"]
+        }
 
-        ul_nodes = node.css("ul, ol")
-        if ul_nodes and len(list(ul_nodes)) > 2:
-            return "list"
+        for key, vals in keywords.items():
+            if any(v in cls or v in id_ for v in vals):
+                return key
 
         return "section"
 
     def _generate_label(self, text: str) -> str:
-        words = text.split()[:7]
-        label = " ".join(words)
-        if len(label) > 50:
-            label = label[:50].rsplit(" ", 1)[0]
-        return label or "Section"
+        if not text:
+            return "Section"
+
+        words = text.split()
+        label = " ".join(words[:6])  # first 6 words
+
+        # prevent ugly cut
+        if len(label) > 40:
+            label = label[:40].rsplit(" ", 1)[0]
+
+        return label.strip() or "Section"

@@ -1,5 +1,6 @@
-import { Globe, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
+import logo from '../assets/logo.svg';
 
 export function NavigationHeader() {
   const { theme, toggleTheme } = useTheme();
@@ -10,7 +11,11 @@ export function NavigationHeader() {
         <div className="flex items-center justify-around h-16">
           <div className="flex items-center gap-3">
             <div className="relative">
-              <Globe className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <img 
+                src={logo} 
+                alt="ScrapyLy Logo" 
+                className="w-10 h-10 dark:brightness-110"
+              />
             </div>
             <div>
               <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">

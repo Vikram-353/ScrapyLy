@@ -1,6 +1,5 @@
-
-
 import { Github, Code, Heart, ExternalLink } from 'lucide-react';
+import logo from '../assets/logo.svg';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -47,7 +46,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-center md:text-left">
               <li>
                 <a
-                  href="#"
+                  href="https://github.com/Vikram-353/ScrapyLy/blob/main/design_notes.md"
                   className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
                   Documentation
@@ -55,7 +54,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="#"
+                  href="https://github.com/Vikram-353/ScrapyLy"
                   className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
                   GitHub
@@ -63,7 +62,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="#"
+                  href="vikramranjan71122@gmail.com"
                   className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
                   Support
@@ -75,10 +74,17 @@ export function Footer() {
 
         {/* BOTTOM SECTION */}
         <div className="border-t border-gray-200 dark:border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between text-center md:text-left gap-4">
-          <p className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-2">
-            © {currentYear} ScrapyLy. Made with
-            <Heart className="w-4 h-4 text-red-500 fill-red-500" /> for developers
-          </p>
+          <div className="flex items-center gap-3">
+            <img 
+              src={logo} 
+              alt="ScrapyLy Logo" 
+              className="w-8 h-8 dark:brightness-110" 
+            />
+            <p className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-2">
+              © {currentYear} ScrapyLy. Made with
+              <Heart className="w-4 h-4 text-red-500 fill-red-500" /> for developers by <a href="https://github.com/Vikram-353" className="text-blue-600 dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Vikram Ranjan</a>
+            </p>
+          </div>
           <p className="text-xs text-gray-500 dark:text-gray-500">
             Built with React, Vite & Tailwind CSS
           </p>

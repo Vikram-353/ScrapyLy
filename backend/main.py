@@ -65,7 +65,7 @@ async def scrape_url(request: ScrapeRequest):
         result["scrapedAt"] = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
         result["errors"] = errors
 
-        # Ensure all required fields are present (Stage 2 requirement)
+        # Ensure all required fields are present
         if "url" not in result:
             result["url"] = url
         if "meta" not in result:
@@ -77,7 +77,7 @@ async def scrape_url(request: ScrapeRequest):
         if "errors" not in result:
             result["errors"] = []
 
-        # Ensure sections is non-empty array (Stage 2 requirement)
+        # Ensure sections is non-empty array 
         if not result["sections"]:
             result["sections"] = [{
                 "id": "fallback-0",
