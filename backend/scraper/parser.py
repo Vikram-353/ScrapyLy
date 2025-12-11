@@ -2,6 +2,7 @@ from selectolax.parser import HTMLParser
 from urllib.parse import urljoin
 from typing import Dict, List, Any
 
+from .should_use_JS import JSRenderingDetector
 
 class PageParser:
     def __init__(self, base_url: str):
@@ -32,7 +33,7 @@ class PageParser:
             "interactions": {
                 "clicks": [],
                 "scrolls": 0,
-                "pages": [self.base_url],
+                "pages": [],
             },
             "errors": []
         }
@@ -53,6 +54,8 @@ class PageParser:
             return True
 
         return False
+        # detector = JSRenderingDetector()
+        # return detector.should_use_js_rendering(result)
 
 
     def _remove_noise(self, tree: HTMLParser):
