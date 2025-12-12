@@ -1,18 +1,19 @@
-import { useState } from 'react';
-import { ThemeProvider } from './contexts/ThemeContext';
-import { NavigationHeader } from './components/NavigationHeader';
-import { Footer } from './components/Footer';
-import { ScraperForm } from './components/ScraperForm';
-import { ResultsDisplay } from './components/ResultsDisplay';
-import { HeroSection } from './components/Header';
-import { ErrorDisplay } from './components/ErrorDisplay';
-import { ExampleUrls } from './components/ExampleUrls';
+import { useState } from "react";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import { NavigationHeader } from "./components/NavigationHeader";
+import { Footer } from "./components/Footer";
+import { ScraperForm } from "./components/ScraperForm";
+import { ResultsDisplay } from "./components/ResultsDisplay";
+import { HeroSection } from "./components/Header";
+import { ErrorDisplay } from "./components/ErrorDisplay";
+import { ExampleUrls } from "./components/ExampleUrls";
+import axios from "axios";
 
 function App() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState("");
 
   const handleScrape = async (urlToScrape) => {
     setLoading(true);
@@ -20,28 +21,28 @@ function App() {
     setResult(null);
 
     try {
-      const response = await fetch('http://localhost:8000/scrape', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ url: urlToScrape }),
+      const response = await axios.post("http://localhost:8000/scrape", {
+        url: urlToScrape,
       });
-
-      if (!response.ok) {
-        throw new Error(`Failed to scrape: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      setResult(data.result);
+      setResult(response.data.result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred while scraping');
+      if (err.response) {
+        setError(
+          `Failed to scrape: ${err.response.status} ${err.response.statusText}`
+        );
+      } else if (err.request) {
+        setError("No response from server. Is the backend running?");
+      } else {
+        // Other errors
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
   };
+
   const handleReset = () => {
-    setUrl('');
+    setUrl("");
     setResult(null);
     setError(null);
     setLoading(false);
@@ -55,9 +56,9 @@ function App() {
     <ThemeProvider>
       <div
         className="
-        min-h-screen 
-        bg-gradient-to-br from-white via-blue-50 to-indigo-50 
-        dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 
+        min-h-screen
+        bg-gradient-to-br from-white via-blue-50 to-indigo-50
+        dark:from-gray-900 dark:via-gray-900 dark:to-gray-800
         flex flex-col
       "
       >
@@ -93,7 +94,9 @@ function App() {
 
               {!result && !loading && !error && " "}
 
-              {error && <ErrorDisplay error={error} onDismiss={handleDismissError} />}
+              {error && (
+                <ErrorDisplay error={error} onDismiss={handleDismissError} />
+              )}
 
               {result && (
                 <div className="mt-8 w-full flex justify-center animate-fadeIn">

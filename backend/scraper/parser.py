@@ -2,7 +2,6 @@ from selectolax.parser import HTMLParser
 from urllib.parse import urljoin
 from typing import Dict, List, Any
 
-from .should_use_JS import JSRenderingDetector
 
 class PageParser:
     def __init__(self, base_url: str):
