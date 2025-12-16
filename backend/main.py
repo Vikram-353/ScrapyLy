@@ -22,6 +22,7 @@ app.add_middleware(
 
 class ScrapeRequest(BaseModel):
     url: HttpUrl
+    rawHTML: bool = False
 
 @app.get("/healthz")
 async def health_check():
@@ -64,6 +65,23 @@ async def scrape_url(request: ScrapeRequest):
 
         result["scrapedAt"] = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
         result["errors"] = errors
+
+        # If client did not request raw HTML, remove rawHtml fields from result
+        if not request.rawHTML:
+            def remove_raw_html(obj):
+                if isinstance(obj, dict):
+                    # Create list of keys to avoid modification during iteration
+                    keys_to_remove = [k for k in obj.keys() if k == "rawHtml"]
+                    for k in keys_to_remove:
+                        del obj[k]
+                    # Recursively process remaining values
+                    for v in obj.values():
+                        remove_raw_html(v)
+                elif isinstance(obj, list):
+                    for item in obj:
+                        remove_raw_html(item)
+            
+            remove_raw_html(result)
 
         # Ensure all required fields are present
         if "url" not in result:

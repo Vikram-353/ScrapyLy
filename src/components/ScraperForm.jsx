@@ -1,16 +1,19 @@
-import { Loader2, Search } from 'lucide-react';
+import { Loader2, Search } from "lucide-react";
+import { useState } from "react";
 
 export function ScraperForm({ onSubmit, loading, url, setUrl }) {
+  const [rawHtml, setRawHtml] = useState(false);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (url.trim()) {
-      onSubmit(url.trim());
+      onSubmit(url.trim(), rawHtml);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-3xl">
-      <div className="flex gap-3 shadow-lg dark:shadow-gray-900/50">
+      <div className="flex gap-3 flex-col md:flex-row shadow-lg dark:shadow-gray-900/50">
         <div className="flex-1 relative">
           <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
           <input
@@ -23,25 +26,38 @@ export function ScraperForm({ onSubmit, loading, url, setUrl }) {
             disabled={loading}
           />
         </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-500 dark:to-blue-600 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 dark:hover:from-blue-600 dark:hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold flex items-center gap-2 shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-100"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-5 h-5 animate-spin" />
-              Scraping...
-            </>
-          ) : (
-            <>
-              <Search className="w-5 h-5" />
-              Scrape
-            </>
-          )}
-        </button>
+
+        <div className="flex items-center gap-4">
+          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <input
+              type="checkbox"
+              checked={rawHtml}
+              onChange={(e) => setRawHtml(e.target.checked)}
+              disabled={loading}
+              className="w-4 h-4"
+            />
+            <span>Include raw HTML</span>
+          </label>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-500 dark:to-blue-600 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 dark:hover:from-blue-600 dark:hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold flex items-center gap-2 shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-100"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Scraping...
+              </>
+            ) : (
+              <>
+                <Search className="w-5 h-5" />
+                Scrape
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </form>
   );
 }
-

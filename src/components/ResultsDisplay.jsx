@@ -1,5 +1,14 @@
-import { useState } from 'react';
-import { ChevronDown, ChevronRight, Download, AlertCircle, ExternalLink, Image as ImageIcon, Link as LinkIcon, FileText } from 'lucide-react';
+import { useState } from "react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Download,
+  AlertCircle,
+  ExternalLink,
+  Image as ImageIcon,
+  Link as LinkIcon,
+  FileText,
+} from "lucide-react";
 
 export function ResultsDisplay({ result }) {
   const [expandedSections, setExpandedSections] = useState(new Set());
@@ -18,9 +27,9 @@ export function ResultsDisplay({ result }) {
 
   const downloadJSON = () => {
     const dataStr = JSON.stringify(result, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const dataBlob = new Blob([dataStr], { type: "application/json" });
     const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = `scrape-${new Date().getTime()}.json`;
     link.click();
@@ -32,13 +41,17 @@ export function ResultsDisplay({ result }) {
       <div className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 p-6 text-white">
         <div className="flex justify-between items-start flex-wrap gap-4">
           <div className="flex-1 min-w-0">
-            <h2 className="text-3xl font-bold mb-2 truncate">{result.meta.title || 'Untitled Page'}</h2>
+            <h2 className="text-3xl font-bold mb-2 truncate">
+              {result.meta.title || "Untitled Page"}
+            </h2>
             <div className="flex items-center gap-2 mb-2">
               <ExternalLink className="w-4 h-4 text-blue-200" />
               <p className="text-blue-100 text-sm truncate">{result.url}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-blue-200 text-xs">
-              <span>Scraped at {new Date(result.scrapedAt).toLocaleString()}</span>
+              <span>
+                Scraped at {new Date(result.scrapedAt).toLocaleString()}
+              </span>
               {result.meta.strategy && (
                 <span className="px-2 py-1 bg-blue-500 rounded-full">
                   Strategy: {result.meta.strategy}
@@ -65,7 +78,8 @@ export function ResultsDisplay({ result }) {
               <div className="space-y-1">
                 {result.errors.map((error, idx) => (
                   <p key={idx} className="text-sm">
-                    <span className="font-medium">[{error.phase}]</span> {error.message}
+                    <span className="font-medium">[{error.phase}]</span>{" "}
+                    {error.message}
                   </p>
                 ))}
               </div>
@@ -79,33 +93,48 @@ export function ResultsDisplay({ result }) {
           <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-5 rounded-xl border border-blue-100 dark:border-blue-800 shadow-sm">
             <div className="flex items-center gap-2 mb-2">
               <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">Sections Found</p>
+              <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">
+                Sections Found
+              </p>
             </div>
-            <p className="text-3xl font-bold text-gray-900 dark:text-gray-100">{result.sections.length}</p>
+            <p className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+              {result.sections.length}
+            </p>
           </div>
           <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 p-5 rounded-xl border border-green-100 dark:border-green-800 shadow-sm">
             <div className="flex items-center gap-2 mb-2">
               <LinkIcon className="w-5 h-5 text-green-600 dark:text-green-400" />
-              <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">Interactions</p>
+              <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">
+                Interactions
+              </p>
             </div>
             <p className="text-sm text-gray-900 dark:text-gray-100 font-semibold">
-              {result.interactions.clicks.length} clicks, {result.interactions.scrolls} scrolls,
-              {Array.isArray(result.interactions.pages) && result.interactions.pages.length > 0 && (
-  <ul className="text-xs mt-1 text-gray-500 dark:text-gray-400 space-y-1">
-    {result.interactions.pages.map((p, i) => (
-      <li key={i} className="truncate">• {p}</li>
-    ))}
-  </ul>
-)}
+              {result.interactions.clicks.length} clicks,{" "}
+              {result.interactions.scrolls} scrolls,
+              {Array.isArray(result.interactions.pages) &&
+                result.interactions.pages.length > 0 && (
+                  <ul className="text-xs mt-1 text-gray-500 dark:text-gray-400 space-y-1">
+                    {result.interactions.pages.map((p, i) => (
+                      <li key={i} className="truncate">
+                        • {p}
+                      </li>
+                    ))}
+                  </ul>
+                )}
             </p>
           </div>
           <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 p-5 rounded-xl border border-purple-100 dark:border-purple-800 shadow-sm">
             <div className="flex items-center gap-2 mb-2">
               <ImageIcon className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-              <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">Total Images</p>
+              <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">
+                Total Images
+              </p>
             </div>
             <p className="text-3xl font-bold text-gray-900 dark:text-gray-100">
-              {result.sections.reduce((acc, section) => acc + section.content.images.length, 0)}
+              {result.sections.reduce(
+                (acc, section) => acc + section.content.images.length,
+                0
+              )}
             </p>
           </div>
         </div>
@@ -118,7 +147,10 @@ export function ResultsDisplay({ result }) {
           {result.sections.map((section) => {
             const isExpanded = expandedSections.has(section.id);
             return (
-              <div key={section.id} className="border-2 border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden hover:border-blue-300 dark:hover:border-blue-600 transition-all shadow-sm hover:shadow-md">
+              <div
+                key={section.id}
+                className="border-2 border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden hover:border-blue-300 dark:hover:border-blue-600 transition-all shadow-sm hover:shadow-md"
+              >
                 <button
                   onClick={() => toggleSection(section.id)}
                   className="w-full flex items-center justify-between p-5 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
@@ -132,9 +164,14 @@ export function ResultsDisplay({ result }) {
                       )}
                     </div>
                     <div className="text-left flex-1 min-w-0">
-                      <p className="font-semibold text-gray-900 dark:text-gray-100 truncate">{section.label}</p>
+                      <p className="font-semibold text-gray-900 dark:text-gray-100 truncate">
+                        {section.label}
+                      </p>
                       <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        Type: <span className="font-medium">{section.type}</span> • ID: <span className="font-mono text-xs">{section.id}</span>
+                        Type:{" "}
+                        <span className="font-medium">{section.type}</span> •
+                        ID:{" "}
+                        <span className="font-mono text-xs">{section.id}</span>
                       </p>
                     </div>
                   </div>
@@ -151,7 +188,12 @@ export function ResultsDisplay({ result }) {
                           </p>
                           <ul className="list-disc list-inside text-sm text-gray-600 dark:text-gray-400 space-y-1">
                             {section.content.headings.map((heading, idx) => (
-                              <li key={idx} className="hover:text-gray-900 dark:hover:text-gray-200 transition-colors">{heading}</li>
+                              <li
+                                key={idx}
+                                className="hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
+                              >
+                                {heading}
+                              </li>
                             ))}
                           </ul>
                         </div>
@@ -166,7 +208,9 @@ export function ResultsDisplay({ result }) {
                           <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed line-clamp-4">
                             {section.content.text.substring(0, 500)}
                             {section.content.text.length > 500 && (
-                              <span className="text-blue-600 dark:text-blue-400 font-medium">... (truncated)</span>
+                              <span className="text-blue-600 dark:text-blue-400 font-medium">
+                                ... (truncated)
+                              </span>
                             )}
                           </p>
                         </div>
@@ -179,22 +223,28 @@ export function ResultsDisplay({ result }) {
                             Links ({section.content.links.length}):
                           </p>
                           <ul className="space-y-2 text-sm">
-                            {section.content.links.slice(0, 8).map((link, idx) => (
-                              <li key={idx} className="flex items-center gap-2">
-                                <ExternalLink className="w-3 h-3 text-gray-400 dark:text-gray-500 flex-shrink-0" />
-                                <a
-                                  href={link.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline truncate"
+                            {section.content.links
+                              .slice(0, 8)
+                              .map((link, idx) => (
+                                <li
+                                  key={idx}
+                                  className="flex items-center gap-2"
                                 >
-                                  {link.text || link.href}
-                                </a>
-                              </li>
-                            ))}
+                                  <ExternalLink className="w-3 h-3 text-gray-400 dark:text-gray-500 flex-shrink-0" />
+                                  <a
+                                    href={link.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline truncate"
+                                  >
+                                    {link.text || link.href}
+                                  </a>
+                                </li>
+                              ))}
                             {section.content.links.length > 8 && (
                               <li className="text-gray-500 dark:text-gray-400 text-xs pt-1">
-                                ... and {section.content.links.length - 8} more links
+                                ... and {section.content.links.length - 8} more
+                                links
                               </li>
                             )}
                           </ul>
@@ -208,22 +258,26 @@ export function ResultsDisplay({ result }) {
                             Images ({section.content.images.length}):
                           </p>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            {section.content.images.slice(0, 8).map((image, idx) => (
-                              <div key={idx} className="relative group">
-                                <img
-                                  src={image.src}
-                                  alt={image.alt || `Image ${idx + 1}`}
-                                  className="w-full h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-700 group-hover:border-blue-400 dark:group-hover:border-blue-600 transition-all cursor-pointer"
-                                  onError={(e) => {
-                                    e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect fill="%23ddd" width="100" height="100"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%23999"%3EImage%3C/text%3E%3C/svg%3E';
-                                  }}
-                                />
-                              </div>
-                            ))}
+                            {section.content.images
+                              .slice(0, 8)
+                              .map((image, idx) => (
+                                <div key={idx} className="relative group">
+                                  <img
+                                    src={image.src}
+                                    alt={image.alt || `Image ${idx + 1}`}
+                                    className="w-full h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-700 group-hover:border-blue-400 dark:group-hover:border-blue-600 transition-all cursor-pointer"
+                                    onError={(e) => {
+                                      e.target.src =
+                                        'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect fill="%23ddd" width="100" height="100"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%23999"%3EImage%3C/text%3E%3C/svg%3E';
+                                    }}
+                                  />
+                                </div>
+                              ))}
                           </div>
                           {section.content.images.length > 8 && (
                             <p className="text-gray-500 dark:text-gray-400 text-xs mt-2">
-                              ... and {section.content.images.length - 8} more images
+                              ... and {section.content.images.length - 8} more
+                              images
                             </p>
                           )}
                         </div>
@@ -237,6 +291,21 @@ export function ResultsDisplay({ result }) {
                           {JSON.stringify(section, null, 2)}
                         </pre>
                       </details>
+
+                      {section.rawHtml && section.rawHtml.length > 0 && (
+                        <details className="text-sm bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
+                          <summary className="cursor-pointer font-semibold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors">
+                            View HTML
+                          </summary>
+                          <div className="mt-3 p-4 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-lg overflow-x-auto text-xs font-mono border border-gray-200 dark:border-gray-700">
+                            <div
+                              dangerouslySetInnerHTML={{
+                                __html: section.rawHtml,
+                              }}
+                            />
+                          </div>
+                        </details>
+                      )}
                     </div>
                   </div>
                 )}
@@ -248,4 +317,3 @@ export function ResultsDisplay({ result }) {
     </div>
   );
 }
-

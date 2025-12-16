@@ -15,7 +15,7 @@ function App() {
   const [error, setError] = useState(null);
   const [url, setUrl] = useState("");
 
-  const handleScrape = async (urlToScrape) => {
+  const handleScrape = async (urlToScrape, rawHTML = false) => {
     setLoading(true);
     setError(null);
     setResult(null);
@@ -23,7 +23,10 @@ function App() {
     try {
       const response = await axios.post("http://localhost:8000/scrape", {
         url: urlToScrape,
+        rawHTML: rawHTML,
       });
+      console.log(response.data.result);
+
       setResult(response.data.result);
     } catch (err) {
       if (err.response) {
